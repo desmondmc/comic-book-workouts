@@ -1,0 +1,17 @@
+{
+  "name": "comic-book-hevy-workouts",
+  "version": "0.1.0",
+  "description": "Comic Book Hevy Workouts",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  }
+}
