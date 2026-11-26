@@ -11,8 +11,7 @@ module.exports = {
     clientSecret: process.env.HEVY_CLIENT_SECRET || '',
     scopes: process.env.HEVY_SCOPES || '',
     authorizeUrl: process.env.HEVY_AUTHORIZE_URL || 'https://hevy.com/oauth/authorize',
-    tokenUrl: process.env.HEVY_TOKEN_URL || 'https://api.hevyapp.com/oauth/token',
+    tokenUrl: process.env.HEVY_TOKEN_URL || 'https://hevy.com/api/token',
     apiBase: (process.env.HEVY_API_BASE || 'https://api.hevyapp.com').replace(/\/$/, ''),
-    webhookSecret: process.env.HEVY_WEBHOOK_SECRET || '',
   },
 };

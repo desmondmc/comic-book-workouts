@@ -34,5 +34,4 @@ Hevy must be able to reach the webhook, so for local development expose the app 
 
 - Tokens and workouts are stored in `data/store.json` (git-ignored). That's fine for development; use a real database for production.
 - The app stores a single connection, so it supports one user at a time.
-- If `HEVY_WEBHOOK_SECRET` is set, webhook requests must send a matching `Authorization` header.
 - The comic generation itself is a TODO in `handleWorkoutCreated` in `src/server.js`.

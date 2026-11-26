@@ -73,13 +73,7 @@ app.post('/auth/disconnect', (req, res) => {
 
 // ---------- Webhook ----------
 function webhookAuthorized(req) {
-  const secret = config.hevy.webhookSecret;
-  if (!secret) return true;
-  const header = req.get('authorization') || '';
-  const provided = header.replace(/^Bearer\s+/i, '');
-  const a = Buffer.from(provided);
-  const b = Buffer.from(secret);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  return true;
 }
 
 function extractWorkoutId(body) {
@@ -110,14 +104,15 @@ async function handleWorkoutCreated(workoutId) {
   console.log(`[webhook] workout created: ${workoutId}`);
   const workout = await hevy.getWorkout(workoutId);
 
-  // TODO: turn the workout into a comic book page here.
   store.addWorkout({
     id: workoutId,
     title: workout.title || workout.workout?.title || 'Untitled workout',
     receivedAt: new Date().toISOString(),
     raw: workout,
   });
-  console.log(`[webhook] stored workout ${workoutId}`);
+
+  // TODO: Add a comic book workout image to the workout.
+  console.log(`[webhook] got workout ${workout.title}`);
 }
 
 app.listen(config.PORT, () => {
