@@ -14,4 +14,9 @@ module.exports = {
     tokenUrl: process.env.HEVY_TOKEN_URL || 'https://hevy.com/api/token',
     apiBase: (process.env.HEVY_API_BASE || 'https://api.hevyapp.com').replace(/\/$/, ''),
   },
+  openai: {
+    apiKey: process.env.OPENAI_API_KEY || '',
+    imageModel: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2',
+    imageSize: process.env.OPENAI_IMAGE_SIZE || '1024x1024',
+  },
 };

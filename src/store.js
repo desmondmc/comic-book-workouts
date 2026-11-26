@@ -38,6 +38,14 @@ module.exports = {
     data.workouts = [workout, ...data.workouts.filter((w) => w.id !== workout.id)].slice(0, 50);
     save(data);
   },
+  getWorkout(id) {
+    return load().workouts.find((w) => w.id === id) || null;
+  },
+  updateWorkout(id, fields) {
+    const data = load();
+    data.workouts = data.workouts.map((w) => (w.id === id ? { ...w, ...fields } : w));
+    save(data);
+  },
   listWorkouts() {
     return load().workouts;
   },

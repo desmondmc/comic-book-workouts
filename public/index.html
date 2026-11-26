@@ -80,6 +80,7 @@
     ul { list-style: none; padding: 0; margin: 24px 0 0; text-align: left; }
     li { border: 3px solid var(--ink); padding: 10px 14px; margin-bottom: 10px; background: var(--paper); }
     li small { display: block; opacity: .7; }
+    li img { display: block; width: 100%; margin-top: 10px; border: 3px solid var(--ink); }
   </style>
 </head>
 <body>
@@ -124,8 +125,16 @@
           const li = document.createElement('li');
           li.textContent = w.title;
           const small = document.createElement('small');
-          small.textContent = new Date(w.receivedAt).toLocaleString();
+          const status = { generating: ' · drawing your comic…', failed: ' · comic failed' }[w.imageStatus] || '';
+          small.textContent = new Date(w.receivedAt).toLocaleString() + status;
           li.appendChild(small);
+          if (w.imageUrl) {
+            const img = document.createElement('img');
+            img.src = w.imageUrl;
+            img.alt = `Comic book panel for ${w.title}`;
+            img.loading = 'lazy';
+            li.appendChild(img);
+          }
           list.appendChild(li);
         }
       })

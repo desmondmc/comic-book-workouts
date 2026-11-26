@@ -5,6 +5,7 @@ const express = require('express');
 const config = require('./config');
 const hevy = require('./hevy');
 const store = require('./store');
+const comic = require('./comic');
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
@@ -18,13 +19,14 @@ const STATE_TTL_MS = 10 * 60 * 1000;
 // ---------- Landing page ----------
 app.get('/', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
 app.use(express.static(PUBLIC_DIR));
+app.use('/images', express.static(comic.IMAGES_DIR, { maxAge: '7d' }));
 
 app.get('/api/status', (req, res) => {
   const conn = store.getConnection();
   res.json({
     connected: Boolean(conn),
     connectedAt: conn?.connectedAt || null,
-    workouts: store.listWorkouts(),
+    workouts: store.listWorkouts().map(({ raw, ...w }) => w),
   });
 });
 
@@ -100,19 +102,51 @@ app.post('/webhooks/hevy', (req, res) => {
   });
 });
 
+// Workouts currently being processed, so duplicate webhook deliveries don't
+// trigger a second (paid) image generation.
+const inFlight = new Set();
+
 async function handleWorkoutCreated(workoutId) {
-  console.log(`[webhook] workout created: ${workoutId}`);
-  const workout = await hevy.getWorkout(workoutId);
+  if (inFlight.has(workoutId) || store.getWorkout(workoutId)?.imageUrl) {
+    console.log(`[webhook] workout ${workoutId} already handled, skipping`);
+    return;
+  }
+  inFlight.add(workoutId);
+  try {
+    console.log(`[webhook] workout created: ${workoutId}`);
+    const response = await hevy.getWorkout(workoutId);
+    const workout = response.workout || response;
 
-  store.addWorkout({
-    id: workoutId,
-    title: workout.title || workout.workout?.title || 'Untitled workout',
-    receivedAt: new Date().toISOString(),
-    raw: workout,
-  });
+    store.addWorkout({
+      id: workoutId,
+      title: workout.title || 'Untitled workout',
+      receivedAt: new Date().toISOString(),
+      imageStatus: 'generating',
+      raw: workout,
+    });
 
-  // TODO: Add a comic book workout image to the workout.
-  console.log(`[webhook] got workout ${workout.title}`);
+    let image;
+    try {
+      const { buffer, url } = await comic.generateWorkoutComic(workoutId, workout);
+      image = buffer;
+      store.updateWorkout(workoutId, { imageUrl: url, imageStatus: 'ready' });
+      console.log(`[webhook] comic image saved for ${workoutId}: ${url}`);
+    } catch (err) {
+      store.updateWorkout(workoutId, { imageStatus: 'failed', imageError: err.message });
+      throw err;
+    }
+
+    try {
+      await hevy.attachWorkoutImage(workoutId, image);
+      store.updateWorkout(workoutId, { hevyUpload: 'uploaded' });
+      console.log(`[webhook] comic image uploaded to Hevy workout ${workoutId}`);
+    } catch (err) {
+      store.updateWorkout(workoutId, { hevyUpload: 'failed', hevyUploadError: err.message });
+      throw err;
+    }
+  } finally {
+    inFlight.delete(workoutId);
+  }
 }
 
 app.listen(config.PORT, () => {

@@ -70,4 +70,30 @@ async function getWorkout(workoutId) {
   return res.json();
 }
 
-module.exports = { buildAuthorizeUrl, exchangeCode, getWorkout };
+/**
+ * Uploads a JPEG image to the workout in Hevy.
+ * `image` is a Buffer containing JPEG data.
+ */
+async function attachWorkoutImage(workoutId, image) {
+  const token = await getAccessToken();
+  const res = await fetch(`${config.hevy.apiBase}/v1/workouts/${encodeURIComponent(workoutId)}/images`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'image/jpeg',
+      Accept: 'application/json',
+    },
+    body: image,
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`Uploading image for workout ${workoutId} failed (${res.status}): ${text}`);
+  }
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return text;
+  }
+}
+
+module.exports = { buildAuthorizeUrl, exchangeCode, getWorkout, attachWorkoutImage };
