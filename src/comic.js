@@ -28,13 +28,49 @@ function describeWorkout(workout) {
 }
 
 function buildPrompt(workout) {
+  const characters = [
+    'grey alien',
+    'man',
+    'male chimp',
+    'gorilla',
+    'orangutan',
+    'baboon',
+    'raccoon',
+    'red fox',
+    'black bear',
+    'frog',
+    'octopus',
+    'Mexican folk-art skeleton',
+    'La Catrina',
+    'mummy',
+    'vampire',
+    'werewolf',
+    'ghost',
+    'goblin',
+    'cyclops',
+    'minotaur',
+    'swamp creature',
+    'mothman',
+    'retro robot',
+    'astronaut',
+    'medieval knight',
+    'cowboy',
+    'pirate',
+    'circus strongman',
+    'detective',
+    'masked wrestler',
+    'mad scientist',
+    'garden gnome',
+    'sentient mushroom',
+  ];
+
+  const randomCharacter = characters[Math.floor(Math.random() * characters.length)];
   return [
-    'Create a single dynamic comic book panel in a classic 1960s superhero comic style:',
-    'bold ink outlines, halftone dot shading, vivid primary colours, dramatic angles and action lines.',
-    'Show a heroic athlete in the gym performing the main exercises from the workout below,',
-    'with energetic sound-effect lettering (like "POW!" or "BOOM!") and a caption box with the workout title.',
-    'Keep any text short and legible. No real people, brands or logos.',
-    '',
+    'Create a image in a classic 1960s superhero comic style:',
+    'it can be a guy at the gym or not. Use the workout for inspiration or not',
+    `make it the focus on a single male character. The character can be a ${randomCharacter}.`,
+    'If you feel like it incorporate Día de Muertos art.',
+    'There should be no comic book text in the image, unless it is part of the scene',
     describeWorkout(workout),
   ].join('\n');
 }
